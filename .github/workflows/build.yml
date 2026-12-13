@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -30,6 +30,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12'
+
+      - name: Fix Minecraft 1.21.4 player API name
+        run: |
+          sed -i 's/isFallFlying()/isGliding()/g' autosprint/src/main/java/com/yavuz/autosprint/AutoSprintClient.java
 
       - name: Build JAR
         working-directory: autosprint
