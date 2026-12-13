@@ -1,0 +1,44 @@
+name: Build Auto Sprint
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract source project
+        run: |
+          unzip -o AutoSprint-1.21.4-source.zip -d .
+          test -f autosprint/build.gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - name: Build JAR
+        working-directory: autosprint
+        run: gradle --no-daemon clean build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoSprint-1.21.4
+          path: autosprint/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
